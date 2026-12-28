@@ -11,8 +11,12 @@ jobs:
       - uses: msys2/setup-msys2@v2
         with:
           msystem: MINGW64
-          install: 'make mingw-w64-x86_64-gcc mingw-w64-x86_64-SDL2'
-      - run: make windows
+          install: 'mingw-w64-x86_64-gcc mingw-w64-x86_64-SDL2'
+      - name: Compilar
+        run: |
+          f=$(find . -name main_pc.cpp | head -1)
+          if [ -z "$f" ]; then echo "FALTA main_pc.cpp. Archivos subidos:"; find . -type f -not -path './.git/*'; exit 1; fi
+          g++ -std=gnu++17 -O3 "$f" -o LastSurvivor.exe $(sdl2-config --static-libs) -static -lws2_32
       - uses: actions/upload-artifact@v4
         with:
           name: LastSurvivor-Windows
